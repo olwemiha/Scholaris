@@ -1,10 +1,23 @@
 from fastapi import FastAPI
 
+from app.database import engine
+from app.models import Base
+from app.routers import students, lecturers, courses, marks, attendance, auth
+
+Base.metadata.create_all(bind=engine)
+
 app = FastAPI(
     title="Smart Campus Management System",
     description="A second-year IT portfolio project built with FastAPI.",
     version="1.0.0"
 )
+
+app.include_router(auth.router)
+app.include_router(students.router)
+app.include_router(lecturers.router)
+app.include_router(courses.router)
+app.include_router(marks.router)
+app.include_router(attendance.router)
 
 
 @app.get("/")
