@@ -468,6 +468,10 @@
   @media (max-width: 780px) {
     .shell { flex-direction: column; }
 
+    /* iOS/Android auto-zoom in on any input under 16px font-size when focused.
+       Bumping to 16px here stops the page from jumping/zooming when you tap a field. */
+    input, select { font-size: 16px; }
+
     .mobile-topbar {
       display: flex;
       align-items: center;
