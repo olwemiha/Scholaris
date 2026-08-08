@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, schemas, models
 from app.database import get_db
-from app.auth import get_current_user, require_admin
+from app.auth import require_admin, require_staff_or_admin
 
 router = APIRouter(
     prefix="/courses",
@@ -15,7 +15,7 @@ router = APIRouter(
 def create_course(
     course: schemas.CourseCreate,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(require_staff_or_admin),
 ):
     return crud.create_course(db, course)
 
@@ -38,7 +38,7 @@ def update_course(
     course_id: int,
     course_update: schemas.CourseUpdate,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(require_staff_or_admin),
 ):
     course = crud.update_course(db, course_id, course_update)
     if not course:

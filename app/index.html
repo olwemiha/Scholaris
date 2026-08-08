@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Campus Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1B2A4A;
+    --ink-deep: #10192E;
+    --ink-mid: #263B63;
+    --parchment: #F3EEDF;
+    --card: #FFFDF7;
+    --card-line: #E4DCC6;
+    --gold: #C79A3D;
+    --gold-deep: #A87F2C;
+    --green: #2F6F4E;
+    --green-bg: #E5EFE7;
+    --red: #AC3B26;
+    --red-bg: #F5E4DE;
+    --text: #22262E;
+    --muted: #726B5A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--parchment);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .display {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* ---------- Auth screen ---------- */
+  #auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(199,154,61,0.10), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(27,42,74,0.08), transparent 45%),
+      var(--parchment);
+    padding: 24px;
+  }
+
+  .auth-card {
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    border-radius: 6px;
+    box-shadow: 0 20px 50px -20px rgba(16,25,46,0.35);
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 36px 32px;
+    position: relative;
+  }
+
+  .auth-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 32px;
+    width: 64px; height: 10px;
+    background: var(--gold);
+    border-radius: 0 0 4px 4px;
+  }
+
+  .auth-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    margin: 10px 0 6px;
+  }
+
+  .auth-card h1 {
+    font-size: 26px;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+
+  .auth-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 26px;
+  }
+
+  .tab-switch {
+    display: flex;
+    border: 1px solid var(--card-line);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .tab-switch button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 9px 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-switch button.active {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 5px;
+    margin-top: 14px;
+  }
+  label:first-of-type { margin-top: 0; }
+  .field-section {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--card-line);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--card-line);
+    border-radius: 4px;
+    background: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+  }
+  input:focus, select:focus {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+    border-color: var(--gold-deep);
+  }
+
+  .role-row { display: flex; gap: 8px; margin-top: 6px; }
+  .role-row label {
+    flex: 1;
+    margin: 0;
+    border: 1px solid var(--card-line);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .role-row input { width: auto; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    border-radius: 4px;
+    padding: 11px 18px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--ink); color: #fff; width: 100%; margin-top: 22px; }
+  .btn-primary:hover { background: var(--ink-mid); }
+  .btn-gold { background: var(--gold); color: var(--ink-deep); }
+  .btn-gold:hover { background: var(--gold-deep); color: #fff; }
+  .btn-outline { background: transparent; border: 1px solid var(--card-line); color: var(--ink); }
+  .btn-outline:hover { border-color: var(--ink); }
+  .btn-danger { background: var(--red-bg); color: var(--red); }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 4px; }
+
+  .auth-msg { font-size: 13px; margin-top: 14px; padding: 10px 12px; border-radius: 4px; display:none; }
+  .auth-msg.error { display:block; background: var(--red-bg); color: var(--red); }
+  .auth-msg.success { display:block; background: var(--green-bg); color: var(--green); }
+
+  .demo-note {
+    margin-top: 18px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    border-top: 1px dashed var(--card-line);
+    padding-top: 14px;
+  }
+
+  /* ---------- App shell ---------- */
+  #app-screen { display: none; min-height: 100vh; }
+  .shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 232px;
+    flex-shrink: 0;
+    background: var(--ink-deep);
+    color: #E9E4D4;
+    padding: 26px 0 20px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand {
+    padding: 0 22px 22px;
+    border-bottom: 1px solid rgba(233,228,212,0.12);
+    margin-bottom: 18px;
+  }
+  .brand .mark {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .brand h2 {
+    font-size: 18px;
+    margin: 6px 0 0;
+    color: #fff;
+    line-height: 1.25;
+  }
+
+  nav { flex: 1; }
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 22px 11px 26px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #C9C2AA;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-item .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #7C7460;
+    width: 16px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: #fff; }
+  .nav-item.active {
+    background: var(--parchment);
+    color: var(--ink);
+    border-left-color: var(--gold);
+    border-radius: 0 3px 3px 0;
+    margin-right: -1px;
+  }
+  .nav-item.active .num { color: var(--gold-deep); }
+
+  .sidebar-footer {
+    padding: 14px 22px 0;
+    border-top: 1px solid rgba(233,228,212,0.12);
+    margin-top: 12px;
+  }
+  .who { font-size: 12px; color: #A79E82; margin-bottom: 10px; line-height: 1.5; }
+  .who b { color: #fff; }
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--gold);
+    color: var(--ink-deep);
+    margin-top: 4px;
+  }
+
+  .main { flex: 1; min-width: 0; padding: 30px 40px 60px; }
+
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .page-head .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    margin: 0 0 4px;
+  }
+  .page-head h1 { font-size: 28px; margin: 0; color: var(--ink); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  /* Dashboard */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    border-radius: 6px;
+    padding: 18px 18px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .stat-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .stat-card .n {
+    font-family: 'Fraunces', serif;
+    font-size: 34px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .stat-card .l {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--card-line);
+    background: #FBF8EF;
+  }
+  tbody td {
+    padding: 12px 16px;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--card-line);
+    color: var(--text);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #FBF8EF; }
+  .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+  .status-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .status-Present { background: var(--green-bg); color: var(--green); }
+  .status-Absent { background: var(--red-bg); color: var(--red); }
+  .status-Late { background: #FBF0DA; color: var(--gold-deep); }
+
+  .toolbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--card-line); }
+  .toolbar .count { font-size: 12px; color: var(--muted); }
+
+  .empty-state { padding: 50px 20px; text-align: center; color: var(--muted); }
+  .empty-state .display { font-size: 17px; color: var(--ink); margin-bottom: 6px; }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(16,25,46,0.45);
+    align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 6px;
+    width: 100%; max-width: 440px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 28px 28px 24px;
+    box-shadow: 0 30px 70px -25px rgba(16,25,46,0.5);
+  }
+  .modal h3 { margin: 0 0 4px; color: var(--ink); font-size: 20px; }
+  .modal .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 22px; }
+  .modal-actions .btn { flex: 1; margin-top: 0; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--ink);
+    color: #fff;
+    padding: 13px 18px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    box-shadow: 0 10px 30px -8px rgba(0,0,0,0.4);
+    display: none;
+    z-index: 200;
+    max-width: 340px;
+    border-left: 3px solid var(--gold);
+  }
+  #toast.error { border-left-color: var(--red); }
+  #toast.show { display: block; animation: toastin 0.2s ease; }
+  @keyframes toastin { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+
+  .spin {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 780px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 14px; align-items: center; }
+    .brand { display:none; }
+    nav { display: flex; }
+    .nav-item { border-left: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .nav-item.active { border-radius: 4px; margin-right: 0; }
+    .sidebar-footer { display: none; }
+    .main { padding: 24px 18px 50px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH SCREEN ================= -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-eyebrow">Student Records Office</div>
+    <h1>Smart Campus</h1>
+    <p class="auth-sub">Sign in to manage students, lecturers, courses, marks and attendance.</p>
+
+    <div class="tab-switch">
+      <button id="tab-login" class="active" onclick="switchAuthTab('login')">Log in</button>
+      <button id="tab-register" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- Login form -->
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <label for="login-username">Username</label>
+      <input id="login-username" required autocomplete="username" />
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" required autocomplete="current-password" />
+      <button class="btn btn-primary" type="submit" id="login-btn">Log in</button>
+    </form>
+
+    <!-- Register form -->
+    <form id="register-form" style="display:none" onsubmit="handleRegister(event)">
+      <label for="reg-username">Username</label>
+      <input id="reg-username" required />
+      <label for="reg-password">Password</label>
+      <input id="reg-password" type="password" required minlength="4" />
+      <label>Role</label>
+      <div class="role-row">
+        <label><input type="radio" name="role" value="staff" checked> Staff</label>
+        <label><input type="radio" name="role" value="admin"> Admin</label>
+      </div>
+      <button class="btn btn-primary" type="submit" id="register-btn">Create account</button>
+    </form>
+
+    <div id="auth-msg" class="auth-msg"></div>
+
+    <div class="demo-note">
+      Connects to your FastAPI backend at <span class="mono" id="api-base-label"></span>. Make sure <span class="mono">uvicorn app.main:app --reload</span> is running before you log in.
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP SCREEN ================= -->
+<div id="app-screen">
+  <div class="shell">
+    <div class="sidebar">
+      <div class="brand">
+        <div class="mark">Registry System</div>
+        <h2>Smart Campus</h2>
+      </div>
+      <nav id="nav"></nav>
+      <div class="sidebar-footer">
+        <div class="who">Signed in as<br><b id="who-name">—</b><br><span class="badge" id="who-role">—</span></div>
+        <button class="btn btn-outline btn-sm" style="width:100%" onclick="logout()">Log out</button>
+      </div>
+    </div>
+    <div class="main">
+      <div id="page-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const API_BASE = "http://127.0.0.1:8000";
+document.getElementById('api-base-label').textContent = API_BASE;
+
+const state = {
+  token: null,
+  username: null,
+  role: null,
+  tab: 'dashboard',
+  cache: { students: [], lecturers: [], courses: [] }
+};
+
+const ENTITIES = {
+  students: {
+    label: "Students", singular: "Student", endpoint: "/students/", idField: "student_id",
+    columns: [
+      { key: "student_number", label: "No.", mono: true },
+      { key: "_name", label: "Name", render: r => `${r.first_name} ${r.last_name}` },
+      { key: "email", label: "Email" },
+      { key: "phone", label: "Phone" },
+      { key: "_course", label: "Course", render: r => lookupLabel('courses', r.course_id, c => c.course_code) }
+    ],
+    fields: [
+      { name: "student_number", label: "Student number", type: "text", required: true },
+      { name: "first_name", label: "First name", type: "text", required: true },
+      { name: "last_name", label: "Last name", type: "text", required: true },
+      { name: "email", label: "Email", type: "email", required: true },
+      { name: "phone", label: "Phone", type: "text" },
+      { name: "course_id", label: "Course", type: "select", source: "courses", optLabel: c => `${c.course_code} — ${c.course_name}` },
+      { name: "username", label: "Portal username", type: "text", createOnly: true, section: "Student portal login (optional)" },
+      { name: "password", label: "Portal password", type: "password", createOnly: true }
+    ]
+  },
+  lecturers: {
+    label: "Lecturers", singular: "Lecturer", endpoint: "/lecturers/", idField: "lecturer_id",
+    columns: [
+      { key: "staff_number", label: "Staff No.", mono: true },
+      { key: "_name", label: "Name", render: r => `${r.first_name} ${r.last_name}` },
+      { key: "email", label: "Email" },
+      { key: "department", label: "Department" }
+    ],
+    fields: [
+      { name: "staff_number", label: "Staff number", type: "text", required: true },
+      { name: "first_name", label: "First name", type: "text", required: true },
+      { name: "last_name", label: "Last name", type: "text", required: true },
+      { name: "email", label: "Email", type: "email", required: true },
+      { name: "department", label: "Department", type: "text" }
+    ]
+  },
+  courses: {
+    label: "Courses", singular: "Course", endpoint: "/courses/", idField: "course_id",
+    columns: [
+      { key: "course_code", label: "Code", mono: true },
+      { key: "course_name", label: "Course name" },
+      { key: "credits", label: "Credits" },
+      { key: "_lecturer", label: "Lecturer", render: r => lookupLabel('lecturers', r.lecturer_id, l => `${l.first_name} ${l.last_name}`) }
+    ],
+    fields: [
+      { name: "course_code", label: "Course code", type: "text", required: true },
+      { name: "course_name", label: "Course name", type: "text", required: true },
+      { name: "credits", label: "Credits", type: "number", required: true, default: 0 },
+      { name: "lecturer_id", label: "Lecturer", type: "select", source: "lecturers", optLabel: l => `${l.first_name} ${l.last_name}` }
+    ]
+  },
+  marks: {
+    label: "Marks", singular: "Mark", endpoint: "/marks/", idField: "mark_id",
+    columns: [
+      { key: "_student", label: "Student", render: r => lookupLabel('students', r.student_id, s => `${s.first_name} ${s.last_name}`) },
+      { key: "_course", label: "Course", render: r => lookupLabel('courses', r.course_id, c => c.course_code) },
+      { key: "term", label: "Term" },
+      { key: "score", label: "Score", mono: true }
+    ],
+    fields: [
+      { name: "student_id", label: "Student", type: "select", source: "students", required: true, optLabel: s => `${s.student_number} — ${s.first_name} ${s.last_name}` },
+      { name: "course_id", label: "Course", type: "select", source: "courses", required: true, optLabel: c => `${c.course_code} — ${c.course_name}` },
+      { name: "term", label: "Term", type: "text", required: true, placeholder: "e.g. Term 1" },
+      { name: "score", label: "Score", type: "number", required: true, step: "0.1" }
+    ]
+  },
+  attendance: {
+    label: "Attendance", singular: "Attendance record", endpoint: "/attendance/", idField: "attendance_id",
+    columns: [
+      { key: "_student", label: "Student", render: r => lookupLabel('students', r.student_id, s => `${s.first_name} ${s.last_name}`) },
+      { key: "_course", label: "Course", render: r => lookupLabel('courses', r.course_id, c => c.course_code) },
+      { key: "date", label: "Date", mono: true },
+      { key: "status", label: "Status", render: r => `<span class="status-pill status-${r.status}">${r.status}</span>` }
+    ],
+    fields: [
+      { name: "student_id", label: "Student", type: "select", source: "students", required: true, optLabel: s => `${s.student_number} — ${s.first_name} ${s.last_name}` },
+      { name: "course_id", label: "Course", type: "select", source: "courses", required: true, optLabel: c => `${c.course_code} — ${c.course_name}` },
+      { name: "date", label: "Date", type: "date", required: true },
+      { name: "status", label: "Status", type: "choice", options: ["Present", "Absent", "Late"], required: true }
+    ]
+  }
+};
+
+const NAV_ORDER = ["dashboard", "students", "lecturers", "courses", "marks", "attendance"];
+
+/* ============================================================
+   API HELPERS
+   ============================================================ */
+async function apiFetch(path, options = {}) {
+  const headers = options.headers || {};
+  if (state.token) headers["Authorization"] = "Bearer " + state.token;
+  if (options.body && !(options.body instanceof URLSearchParams)) {
+    headers["Content-Type"] = "application/json";
+  }
+  let res;
+  try {
+    res = await fetch(API_BASE + path, { ...options, headers });
+  } catch (err) {
+    throw new Error("Can't reach the API. Is your uvicorn server running?");
+  }
+  if (res.status === 401) {
+    logout();
+    throw new Error("Session expired — please log in again.");
+  }
+  if (!res.ok) {
+    let detail = res.statusText;
+    try {
+      const j = await res.json();
+      detail = Array.isArray(j.detail) ? j.detail.map(d => d.msg).join(", ") : (j.detail || detail);
+    } catch (e) {}
+    throw new Error(detail);
+  }
+  if (res.status === 204) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+  hideAuthMsg();
+}
+
+function showAuthMsg(msg, type) {
+  const el = document.getElementById('auth-msg');
+  el.textContent = msg;
+  el.className = 'auth-msg ' + type;
+}
+function hideAuthMsg() {
+  const el = document.getElementById('auth-msg');
+  el.className = 'auth-msg';
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  hideAuthMsg();
+  const btn = document.getElementById('login-btn');
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Logging in…';
+  try {
+    const body = new URLSearchParams();
+    body.append('username', username);
+    body.append('password', password);
+    const data = await apiFetch('/auth/login', { method: 'POST', body });
+    state.token = data.access_token;
+    state.username = username;
+    await loadCurrentUserRole();
+    enterApp();
+  } catch (err) {
+    showAuthMsg(err.message || "Login failed", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Log in";
+  }
+}
+
+async function loadCurrentUserRole() {
+  // We don't have a /me endpoint, so infer role from a lecturers/students probe isn't reliable.
+  // Instead we decode the JWT payload (safe, client-side only, no verification needed here).
+  try {
+    const payload = JSON.parse(atob(state.token.split('.')[1]));
+    state.role = payload.role || null;
+  } catch (e) { state.role = null; }
+  if (!state.role) {
+    // fall back: try a harmless admin-only call pattern is overkill; just label as "user"
+    state.role = "user";
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  hideAuthMsg();
+  const btn = document.getElementById('register-btn');
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const role = document.querySelector('input[name="role"]:checked').value;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Creating…';
+  try {
+    await apiFetch('/auth/register', { method: 'POST', body: JSON.stringify({ username, password, role }) });
+    showAuthMsg("Account created — you can log in now.", "success");
+    switchAuthTab('login');
+    document.getElementById('login-username').value = username;
+  } catch (err) {
+    showAuthMsg(err.message || "Registration failed", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Create account";
+  }
+}
+
+function logout() {
+  state.token = null;
+  state.username = null;
+  state.role = null;
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('login-form').reset();
+}
+
+function enterApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  document.getElementById('who-name').textContent = state.username;
+  document.getElementById('who-role').textContent = state.role;
+  if (state.role === 'student') {
+    goToStudentTab('profile');
+  } else {
+    renderNav();
+    goToTab('dashboard');
+  }
+}
+
+/* ============================================================
+   NAV + ROUTING (staff / admin)
+   ============================================================ */
+function renderNav() {
+  const nav = document.getElementById('nav');
+  const icons = { dashboard: "01", students: "02", lecturers: "03", courses: "04", marks: "05", attendance: "06" };
+  const labels = { dashboard: "Dashboard", students: "Students", lecturers: "Lecturers", courses: "Courses", marks: "Marks", attendance: "Attendance" };
+  nav.innerHTML = NAV_ORDER.map(key => `
+    <div class="nav-item ${state.tab === key ? 'active' : ''}" onclick="goToTab('${key}')">
+      <span class="num">${icons[key]}</span> ${labels[key]}
+    </div>
+  `).join('');
+}
+
+async function goToTab(tab) {
+  state.tab = tab;
+  renderNav();
+  const content = document.getElementById('page-content');
+  content.innerHTML = `<div class="empty-state"><span class="spin" style="border-top-color:var(--ink); border-color:rgba(27,42,74,0.2)"></span></div>`;
+  try {
+    if (tab === 'dashboard') {
+      await renderDashboard();
+    } else {
+      await renderEntityPage(tab);
+    }
+  } catch (err) {
+    content.innerHTML = `<div class="empty-state"><div class="display">Couldn't load this page</div>${escapeHtml(err.message)}</div>`;
+  }
+}
+
+/* ============================================================
+   NAV + ROUTING (student self-service portal)
+   ============================================================ */
+const STUDENT_NAV_ORDER = ["profile", "marks", "attendance"];
+
+function renderStudentNav() {
+  const nav = document.getElementById('nav');
+  const icons = { profile: "01", marks: "02", attendance: "03" };
+  const labels = { profile: "My Profile", marks: "My Marks", attendance: "My Attendance" };
+  nav.innerHTML = STUDENT_NAV_ORDER.map(key => `
+    <div class="nav-item ${state.tab === key ? 'active' : ''}" onclick="goToStudentTab('${key}')">
+      <span class="num">${icons[key]}</span> ${labels[key]}
+    </div>
+  `).join('');
+}
+
+async function goToStudentTab(tab) {
+  state.tab = tab;
+  renderStudentNav();
+  const content = document.getElementById('page-content');
+  content.innerHTML = `<div class="empty-state"><span class="spin" style="border-top-color:var(--ink); border-color:rgba(27,42,74,0.2)"></span></div>`;
+  try {
+    if (tab === 'profile') await renderMyProfile();
+    if (tab === 'marks') await renderMyMarks();
+    if (tab === 'attendance') await renderMyAttendance();
+  } catch (err) {
+    content.innerHTML = `<div class="empty-state"><div class="display">Couldn't load this page</div>${escapeHtml(err.message)}</div>`;
+  }
+}
+
+async function renderMyProfile() {
+  const me = await apiFetch('/me/profile');
+  let courseLabel = '—';
+  if (me.course_id) {
+    try { const c = await apiFetch(`/courses/${me.course_id}`); courseLabel = `${c.course_code} — ${c.course_name}`; } catch (e) {}
+  }
+  document.getElementById('page-content').innerHTML = `
+    <div class="page-head"><div><div class="eyebrow">Student Portal</div><h1>My Profile</h1></div></div>
+    <div class="card" style="padding:24px 26px">
+      <table style="width:auto">
+        <tbody>
+          <tr><td style="color:var(--muted);padding-left:0">Student number</td><td class="mono">${escapeHtml(me.student_number)}</td></tr>
+          <tr><td style="color:var(--muted);padding-left:0">Name</td><td>${escapeHtml(me.first_name + ' ' + me.last_name)}</td></tr>
+          <tr><td style="color:var(--muted);padding-left:0">Email</td><td>${escapeHtml(me.email)}</td></tr>
+          <tr><td style="color:var(--muted);padding-left:0">Phone</td><td>${escapeHtml(me.phone || '—')}</td></tr>
+          <tr><td style="color:var(--muted);padding-left:0">Course</td><td>${escapeHtml(courseLabel)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function renderMyMarks() {
+  const marks = await apiFetch('/me/marks');
+  const rows = await Promise.all(marks.map(async m => {
+    let course = '—';
+    try { const c = await apiFetch(`/courses/${m.course_id}`); course = c.course_code; } catch (e) {}
+    return { ...m, course };
+  }));
+  document.getElementById('page-content').innerHTML = `
+    <div class="page-head"><div><div class="eyebrow">Student Portal</div><h1>My Marks</h1></div></div>
+    <div class="card">
+      ${rows.length ? `<table><thead><tr><th>Course</th><th>Term</th><th>Score</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td class="mono">${escapeHtml(r.course)}</td><td>${escapeHtml(r.term)}</td><td class="mono">${escapeHtml(r.score)}</td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty-state"><div class="display">No marks yet</div>Check back once your lecturer has entered results.</div>`}
+    </div>
+  `;
+}
+
+async function renderMyAttendance() {
+  const records = await apiFetch('/me/attendance');
+  const rows = await Promise.all(records.map(async r => {
+    let course = '—';
+    try { const c = await apiFetch(`/courses/${r.course_id}`); course = c.course_code; } catch (e) {}
+    return { ...r, course };
+  }));
+  document.getElementById('page-content').innerHTML = `
+    <div class="page-head"><div><div class="eyebrow">Student Portal</div><h1>My Attendance</h1></div></div>
+    <div class="card">
+      ${rows.length ? `<table><thead><tr><th>Course</th><th>Date</th><th>Status</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td class="mono">${escapeHtml(r.course)}</td><td class="mono">${escapeHtml(r.date)}</td><td><span class="status-pill status-${r.status}">${escapeHtml(r.status)}</span></td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty-state"><div class="display">No attendance recorded yet</div></div>`}
+    </div>
+  `;
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+async function renderDashboard() {
+  const [students, lecturers, courses, marks, attendance] = await Promise.all([
+    apiFetch('/students/'), apiFetch('/lecturers/'), apiFetch('/courses/'), apiFetch('/marks/'), apiFetch('/attendance/')
+  ]);
+  state.cache.students = students;
+  state.cache.lecturers = lecturers;
+  state.cache.courses = courses;
+
+  const content = document.getElementById('page-content');
+  content.innerHTML = `
+    <div class="page-head">
+      <div><div class="eyebrow">Overview</div><h1>Registry Dashboard</h1></div>
+    </div>
+    <div class="stat-grid">
+      ${statCard('students', students.length, 'Students enrolled')}
+      ${statCard('lecturers', lecturers.length, 'Lecturers on staff')}
+      ${statCard('courses', courses.length, 'Courses offered')}
+      ${statCard('marks', marks.length, 'Mark entries')}
+      ${statCard('attendance', attendance.length, 'Attendance records')}
+    </div>
+    <div class="card">
+      <div class="toolbar"><span class="display" style="font-size:15px;color:var(--ink)">Recently added students</span></div>
+      ${renderMiniTable(students.slice(-5).reverse())}
+    </div>
+  `;
+}
+
+function statCard(key, n, label) {
+  return `<div class="stat-card" onclick="goToTab('${key}')"><div class="n">${n}</div><div class="l">${label}</div></div>`;
+}
+
+function renderMiniTable(rows) {
+  if (!rows.length) return `<div class="empty-state">No students yet. Add one from the Students tab.</div>`;
+  return `<table><thead><tr><th>No.</th><th>Name</th><th>Email</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="mono">${escapeHtml(r.student_number)}</td><td>${escapeHtml(r.first_name + ' ' + r.last_name)}</td><td>${escapeHtml(r.email)}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+/* ============================================================
+   GENERIC ENTITY CRUD PAGE
+   ============================================================ */
+async function refreshCache() {
+  const [students, lecturers, courses] = await Promise.all([
+    apiFetch('/students/'), apiFetch('/lecturers/'), apiFetch('/courses/')
+  ]);
+  state.cache.students = students;
+  state.cache.lecturers = lecturers;
+  state.cache.courses = courses;
+}
+
+function lookupLabel(entityKey, id, labelFn) {
+  if (id === null || id === undefined) return '<span style="color:var(--muted)">—</span>';
+  const item = (state.cache[entityKey] || []).find(x => x[ENTITIES[entityKey].idField] === id);
+  return item ? escapeHtml(labelFn(item)) : '<span style="color:var(--muted)">—</span>';
+}
+
+let currentRows = [];
+
+async function renderEntityPage(key) {
+  const cfg = ENTITIES[key];
+  await refreshCache();
+  const rows = await apiFetch(cfg.endpoint);
+  currentRows = rows;
+
+  const content = document.getElementById('page-content');
+  content.innerHTML = `
+    <div class="page-head">
+      <div><div class="eyebrow">Records</div><h1>${cfg.label}</h1></div>
+      <button class="btn btn-gold" onclick="openForm('${key}')">+ Add ${cfg.singular}</button>
+    </div>
+    <div class="card">
+      <div class="toolbar"><span class="count">${rows.length} record${rows.length === 1 ? '' : 's'}</span></div>
+      ${rows.length ? renderTable(cfg, rows) : `<div class="empty-state"><div class="display">No ${cfg.label.toLowerCase()} yet</div>Click "+ Add ${cfg.singular}" to create the first one.</div>`}
+    </div>
+  `;
+}
+
+function renderTable(cfg, rows) {
+  return `<table>
+    <thead><tr>${cfg.columns.map(c => `<th>${c.label}</th>`).join('')}<th></th></tr></thead>
+    <tbody>
+      ${rows.map(r => `
+        <tr>
+          ${cfg.columns.map(c => `<td class="${c.mono ? 'mono' : ''}">${c.render ? c.render(r) : escapeHtml(String(r[c.key] ?? '—'))}</td>`).join('')}
+          <td>
+            <div class="row-actions">
+              <button class="btn btn-outline btn-sm" onclick='openForm("${currentKeyFor(cfg)}", ${r[cfg.idField]})'>Edit</button>
+              <button class="btn btn-danger btn-sm" onclick='confirmDelete("${currentKeyFor(cfg)}", ${r[cfg.idField]})'>Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>`;
+}
+
+function currentKeyFor(cfg) {
+  return Object.keys(ENTITIES).find(k => ENTITIES[k] === cfg);
+}
+
+/* ---------- Modal form (create / edit) ---------- */
+function openForm(entityKey, id) {
+  const cfg = ENTITIES[entityKey];
+  const editing = id !== undefined && id !== null;
+  const row = editing ? currentRows.find(r => r[cfg.idField] === id) : null;
+
+  const visibleFields = cfg.fields.filter(f => !(f.createOnly && editing));
+
+  const fieldsHtml = visibleFields.map(f => {
+    const value = row ? row[f.name] : (f.default ?? '');
+    const sectionHtml = f.section ? `<div class="field-section">${f.section}</div>` : '';
+    if (f.type === 'select') {
+      const opts = (state.cache[f.source] || []);
+      return sectionHtml + `
+        <label for="f-${f.name}">${f.label}${f.required ? ' *' : ''}</label>
+        <select id="f-${f.name}" ${f.required ? 'required' : ''}>
+          ${!f.required ? '<option value="">— None —</option>' : '<option value="" disabled ' + (value ? '' : 'selected') + '>Select…</option>'}
+          ${opts.map(o => `<option value="${o[ENTITIES[f.source].idField]}" ${row && row[f.name] === o[ENTITIES[f.source].idField] ? 'selected' : ''}>${escapeHtml(f.optLabel(o))}</option>`).join('')}
+        </select>`;
+    }
+    if (f.type === 'choice') {
+      return sectionHtml + `
+        <label for="f-${f.name}">${f.label}${f.required ? ' *' : ''}</label>
+        <select id="f-${f.name}" ${f.required ? 'required' : ''}>
+          ${f.options.map(o => `<option value="${o}" ${value === o ? 'selected' : ''}>${o}</option>`).join('')}
+        </select>`;
+    }
+    return sectionHtml + `
+      <label for="f-${f.name}">${f.label}${f.required ? ' *' : ''}</label>
+      <input id="f-${f.name}" type="${f.type}" ${f.step ? `step="${f.step}"` : ''} placeholder="${f.placeholder || ''}" value="${value !== undefined && value !== null ? escapeAttr(value) : ''}" ${f.required ? 'required' : ''} />`;
+  }).join('');
+
+  document.getElementById('modal-body').innerHTML = `
+    <h3>${editing ? 'Edit' : 'Add'} ${cfg.singular}</h3>
+    <div class="sub">${editing ? 'Update the details below.' : `Fill in the details to create a new ${cfg.singular.toLowerCase()} record.`}</div>
+    <form id="entity-form">
+      ${fieldsHtml}
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-gold" id="save-btn">${editing ? 'Save changes' : 'Create'}</button>
+      </div>
+    </form>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('entity-form').onsubmit = (e) => saveEntity(e, entityKey, editing ? id : null);
+}
+
+async function saveEntity(e, entityKey, id) {
+  e.preventDefault();
+  const cfg = ENTITIES[entityKey];
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin" style="border-top-color:var(--ink-deep); border-color:rgba(27,42,74,0.3)"></span> Saving…';
+
+  const payload = {};
+  cfg.fields.filter(f => !(f.createOnly && id)).forEach(f => {
+    const el = document.getElementById('f-' + f.name);
+    if (!el) return;
+    let v = el.value;
+    if (f.type === 'number') v = v === '' ? null : Number(v);
+    if (f.type === 'select') v = v === '' ? null : (isNaN(Number(v)) ? v : Number(v));
+    if (v === '' ) v = null;
+    payload[f.name] = v;
+  });
+
+  try {
+    if (id) {
+      await apiFetch(`${cfg.endpoint}${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+      showToast(`${cfg.singular} updated.`, 'ok');
+    } else {
+      await apiFetch(cfg.endpoint, { method: 'POST', body: JSON.stringify(payload) });
+      showToast(`${cfg.singular} created.`, 'ok');
+    }
+    closeModal();
+    goToTab(entityKey);
+  } catch (err) {
+    showToast(err.message || 'Something went wrong.', 'error');
+    btn.disabled = false;
+    btn.textContent = id ? 'Save changes' : 'Create';
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+async function confirmDelete(entityKey, id) {
+  const cfg = ENTITIES[entityKey];
+  if (!confirm(`Delete this ${cfg.singular.toLowerCase()}? This can't be undone.`)) return;
+  try {
+    await apiFetch(`${cfg.endpoint}${id}`, { method: 'DELETE' });
+    showToast(`${cfg.singular} deleted.`, 'ok');
+    goToTab(entityKey);
+  } catch (err) {
+    showToast(err.message || 'Delete failed — you may need admin access.', 'error');
+  }
+}
+
+/* ============================================================
+   UTIL
+   ============================================================ */
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = type === 'error' ? 'show error' : 'show';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+function escapeAttr(str) { return escapeHtml(str); }
+
+document.getElementById('modal-overlay').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-overlay') closeModal();
+});
+</script>
+</body>
+</html>

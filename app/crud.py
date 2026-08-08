@@ -5,11 +5,56 @@ from app.utils import hash_password
 
 # ---------- Student ----------
 def create_student(db: Session, student: schemas.StudentCreate):
-    new_student = models.Student(**student.dict())
+    data = student.dict()
+    username = data.pop("username", None)
+    password = data.pop("password", None)
+
+    if username:
+        if get_user_by_username(db, username):
+            raise ValueError(f"Username '{username}' is already taken")
+
+    new_student = models.Student(**data)
     db.add(new_student)
     db.commit()
     db.refresh(new_student)
+
+    if username and password:
+        user = models.User(
+            username=username,
+            hashed_password=hash_password(password),
+            role="student",
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        new_student.user_id = user.user_id
+        db.commit()
+        db.refresh(new_student)
+
     return new_student
+
+
+def create_login_for_student(db: Session, student: models.Student, username: str, password: str):
+    if student.user_id:
+        raise ValueError("This student already has a login")
+    if get_user_by_username(db, username):
+        raise ValueError(f"Username '{username}' is already taken")
+    user = models.User(
+        username=username,
+        hashed_password=hash_password(password),
+        role="student",
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    student.user_id = user.user_id
+    db.commit()
+    db.refresh(student)
+    return student
+
+
+def get_student_by_user_id(db: Session, user_id: int):
+    return db.query(models.Student).filter(models.Student.user_id == user_id).first()
 
 
 def get_students(db: Session, skip: int = 0, limit: int = 100):

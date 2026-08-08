@@ -14,7 +14,9 @@ class StudentBase(BaseModel):
 
 
 class StudentCreate(StudentBase):
-    pass
+    # Optional: if provided, a linked student-portal login is created automatically.
+    username: Optional[str] = None
+    password: Optional[str] = None
 
 
 class StudentUpdate(BaseModel):
@@ -28,9 +30,15 @@ class StudentUpdate(BaseModel):
 
 class StudentOut(StudentBase):
     student_id: int
+    user_id: Optional[int] = None
 
     class Config:
         from_attributes = True
+
+
+class StudentLoginCreate(BaseModel):
+    username: str
+    password: str
 
 
 # ---------- Lecturer ----------

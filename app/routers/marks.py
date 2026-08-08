@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, schemas, models
 from app.database import get_db
-from app.auth import get_current_user, require_admin
+from app.auth import require_admin, require_staff_or_admin
 
 router = APIRouter(
     prefix="/marks",
@@ -15,7 +15,7 @@ router = APIRouter(
 def create_mark(
     mark: schemas.MarkCreate,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(require_staff_or_admin),
 ):
     return crud.create_mark(db, mark)
 
@@ -38,7 +38,7 @@ def update_mark(
     mark_id: int,
     mark_update: schemas.MarkUpdate,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(require_staff_or_admin),
 ):
     mark = crud.update_mark(db, mark_id, mark_update)
     if not mark:

@@ -13,10 +13,12 @@ class Student(Base):
     email = Column(String(100), unique=True, nullable=False)
     phone = Column(String(20))
     course_id = Column(Integer, ForeignKey("courses.course_id"), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.user_id"), unique=True, nullable=True)
 
     course = relationship("Course", back_populates="students")
     marks = relationship("Mark", back_populates="student", cascade="all, delete-orphan")
     attendance_records = relationship("Attendance", back_populates="student", cascade="all, delete-orphan")
+    user = relationship("User")
 
 
 class Lecturer(Base):
@@ -79,4 +81,4 @@ class User(Base):
     user_id = Column(Integer, primary_key=True, index=True)
     username = Column(String(50), unique=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
-    role = Column(String(20), default="staff")  # "admin" or "staff"
+    role = Column(String(20), default="staff")  # "admin", "staff", or "student"

@@ -56,3 +56,21 @@ def require_admin(current_user: models.User = Depends(get_current_user)) -> mode
             detail="Admin access required",
         )
     return current_user
+
+
+def require_staff_or_admin(current_user: models.User = Depends(get_current_user)) -> models.User:
+    if current_user.role not in ("admin", "staff"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff or admin access required",
+        )
+    return current_user
+
+
+def require_student(current_user: models.User = Depends(get_current_user)) -> models.User:
+    if current_user.role != "student":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Student access only",
+        )
+    return current_user

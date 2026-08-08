@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, schemas, models
 from app.database import get_db
-from app.auth import get_current_user, require_admin
+from app.auth import require_admin, require_staff_or_admin
 
 router = APIRouter(
     prefix="/lecturers",
@@ -15,7 +15,7 @@ router = APIRouter(
 def create_lecturer(
     lecturer: schemas.LecturerCreate,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(require_staff_or_admin),
 ):
     return crud.create_lecturer(db, lecturer)
 
@@ -38,7 +38,7 @@ def update_lecturer(
     lecturer_id: int,
     lecturer_update: schemas.LecturerUpdate,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(require_staff_or_admin),
 ):
     lecturer = crud.update_lecturer(db, lecturer_id, lecturer_update)
     if not lecturer:
