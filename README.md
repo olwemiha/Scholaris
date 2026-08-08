@@ -88,7 +88,6 @@ Double-click `index.html` to open it directly in your browser (Chrome/Edge recom
 
 
 ## Notes
-
 - The frontend keeps the login session in memory only — refreshing the page logs you out.  (browser storage APIs aren't used).
 - `SECRET_KEY` in `app/auth.py` should be changed to a private random string before sharing or deploying this project publicly.
 - The SQLite database file is created automatically on first run and is excluded from version control via `.gitignore`.
