@@ -442,65 +442,104 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .nav-toggle { display: none; }
+  .mobile-topbar { display: none; }
+  .sidebar-backdrop { display: none; }
+  .hamburger-btn {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 34px; height: 34px;
+    background: transparent;
+    border: 1px solid rgba(233,228,212,0.25);
+    border-radius: 5px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .hamburger-btn span {
+    display: block;
+    width: 16px;
+    height: 2px;
+    background: #fff;
+    margin: 0 auto;
+    border-radius: 2px;
+  }
+
   @media (max-width: 780px) {
     .shell { flex-direction: column; }
-    .sidebar {
-      width: 100%;
-      flex-direction: row;
-      flex-wrap: wrap;
-      overflow: hidden;
-      padding: 14px 16px 12px;
+
+    .mobile-topbar {
+      display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      background: var(--ink-deep);
+      color: #fff;
+      padding: 14px 16px;
       position: sticky;
       top: 0;
-      z-index: 10;
-      background: var(--ink-deep);
+      z-index: 40;
     }
-    .brand { display:none; }
-    .nav-toggle {
-      display: inline-flex;
-      width: 100%;
-      justify-content: center;
-      padding: 10px 14px;
-      margin-bottom: 8px;
+    .hamburger-btn { display: flex; }
+    .mobile-topbar-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 600;
+      font-size: 16px;
     }
-    nav {
-      display: flex;
-      flex: 1;
-      flex-wrap: wrap;
-      gap: 8px;
-      width: 100%;
+
+    /* Sidebar becomes an off-canvas drawer that slides in from the left */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 260px;
+      max-width: 82vw;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      z-index: 60;
+      box-shadow: 20px 0 50px -20px rgba(0,0,0,0.5);
+      overflow-y: auto;
     }
-    .sidebar.collapsed nav { display: none; }
-    .nav-item {
-      border-left: none;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
-      padding: 10px 14px;
-      border-radius: 5px;
+    .sidebar.open { transform: translateX(0); }
+    .brand { display: block; }
+    nav { display: block; }
+    .nav-item { border-bottom: none; }
+    .sidebar-footer { display: block; }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(16,25,46,0.5);
+      z-index: 50;
     }
-    .nav-item.active {
-      border-radius: 4px;
-      margin-right: 0;
-    }
-    .sidebar-footer {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      padding-top: 14px;
-      border-top: 1px solid rgba(233,228,212,0.12);
-      margin-top: 10px;
-      order: 1;
-    }
-    .sidebar-footer .who {
-      margin-bottom: 10px;
-    }
-    .sidebar-footer .btn {
-      width: auto;
-    }
-    .main { padding: 20px 16px 70px; }
+    .sidebar-backdrop.open { display: block; }
+
+    .main { padding: 18px 14px 40px; }
+    .page-head h1 { font-size: 22px; }
+    .page-head { margin-bottom: 16px; }
+
+    .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-card { padding: 14px 14px 12px; }
+    .stat-card .n { font-size: 26px; }
+
+    /* Tables scroll horizontally instead of squashing/breaking the layout */
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { min-width: 560px; }
+    thead th, tbody td { padding: 10px 12px; font-size: 12.5px; }
+
+    .toolbar { padding: 12px 14px; flex-wrap: wrap; gap: 8px; }
+
+    /* Modal becomes a bottom sheet on mobile: easier to reach with a thumb */
+    .modal-overlay { align-items: flex-end; padding: 0; }
+    .modal { max-width: 100%; width: 100%; border-radius: 12px 12px 0 0; max-height: 92vh; padding: 22px 18px 20px; }
+
+    .auth-card { padding: 32px 22px 26px; }
+    .auth-card h1 { font-size: 22px; }
+
+    #toast { left: 14px; right: 14px; bottom: 14px; max-width: none; }
+  }
+
+  @media (max-width: 420px) {
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .role-row { flex-direction: column; }
   }
 </style>
 </head>
@@ -551,13 +590,20 @@
 
 <!-- ================= APP SCREEN ================= -->
 <div id="app-screen">
+  <div class="mobile-topbar">
+    <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="mobile-topbar-title">Smart Campus</div>
+    <div style="width:34px"></div>
+  </div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
   <div class="shell">
-    <div class="sidebar">
+    <div class="sidebar" id="sidebar">
       <div class="brand">
         <div class="mark">Registry System</div>
         <h2>Smart Campus</h2>
       </div>
-      <button class="btn btn-gold btn-sm nav-toggle" type="button" onclick="toggleSidebar()" aria-expanded="false">Menu</button>
       <nav id="nav"></nav>
       <div class="sidebar-footer">
         <div class="who">Signed in as<br><b id="who-name">—</b><br><span class="badge" id="who-role">—</span></div>
@@ -581,7 +627,7 @@
 /* ============================================================
    CONFIG
    ============================================================ */
-const API_BASE = "https://smart-campus-management-system-9uzn.onrender.com";
+const API_BASE = "http://127.0.0.1:8000";
 document.getElementById('api-base-label').textContent = API_BASE;
 
 const state = {
@@ -814,6 +860,18 @@ function enterApp() {
 }
 
 /* ============================================================
+   MOBILE SIDEBAR DRAWER
+   ============================================================ */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-backdrop').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-backdrop').classList.remove('open');
+}
+
+/* ============================================================
    NAV + ROUTING (staff / admin)
    ============================================================ */
 function renderNav() {
@@ -827,18 +885,10 @@ function renderNav() {
   `).join('');
 }
 
-function toggleSidebar() {
-  const sidebar = document.querySelector('.sidebar');
-  const toggle = document.querySelector('.nav-toggle');
-  sidebar.classList.toggle('collapsed');
-  const collapsed = sidebar.classList.contains('collapsed');
-  toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-  toggle.textContent = collapsed ? 'Show menu' : 'Hide menu';
-}
-
 async function goToTab(tab) {
   state.tab = tab;
   renderNav();
+  closeSidebar();
   const content = document.getElementById('page-content');
   content.innerHTML = `<div class="empty-state"><span class="spin" style="border-top-color:var(--ink); border-color:rgba(27,42,74,0.2)"></span></div>`;
   try {
@@ -871,6 +921,7 @@ function renderStudentNav() {
 async function goToStudentTab(tab) {
   state.tab = tab;
   renderStudentNav();
+  closeSidebar();
   const content = document.getElementById('page-content');
   content.innerHTML = `<div class="empty-state"><span class="spin" style="border-top-color:var(--ink); border-color:rgba(27,42,74,0.2)"></span></div>`;
   try {
@@ -914,9 +965,9 @@ async function renderMyMarks() {
   document.getElementById('page-content').innerHTML = `
     <div class="page-head"><div><div class="eyebrow">Student Portal</div><h1>My Marks</h1></div></div>
     <div class="card">
-      ${rows.length ? `<table><thead><tr><th>Course</th><th>Term</th><th>Score</th></tr></thead><tbody>
+      ${rows.length ? `<div class="table-scroll"><table><thead><tr><th>Course</th><th>Term</th><th>Score</th></tr></thead><tbody>
         ${rows.map(r => `<tr><td class="mono">${escapeHtml(r.course)}</td><td>${escapeHtml(r.term)}</td><td class="mono">${escapeHtml(r.score)}</td></tr>`).join('')}
-      </tbody></table>` : `<div class="empty-state"><div class="display">No marks yet</div>Check back once your lecturer has entered results.</div>`}
+      </tbody></table></div>` : `<div class="empty-state"><div class="display">No marks yet</div>Check back once your lecturer has entered results.</div>`}
     </div>
   `;
 }
@@ -931,9 +982,9 @@ async function renderMyAttendance() {
   document.getElementById('page-content').innerHTML = `
     <div class="page-head"><div><div class="eyebrow">Student Portal</div><h1>My Attendance</h1></div></div>
     <div class="card">
-      ${rows.length ? `<table><thead><tr><th>Course</th><th>Date</th><th>Status</th></tr></thead><tbody>
+      ${rows.length ? `<div class="table-scroll"><table><thead><tr><th>Course</th><th>Date</th><th>Status</th></tr></thead><tbody>
         ${rows.map(r => `<tr><td class="mono">${escapeHtml(r.course)}</td><td class="mono">${escapeHtml(r.date)}</td><td><span class="status-pill status-${r.status}">${escapeHtml(r.status)}</span></td></tr>`).join('')}
-      </tbody></table>` : `<div class="empty-state"><div class="display">No attendance recorded yet</div></div>`}
+      </tbody></table></div>` : `<div class="empty-state"><div class="display">No attendance recorded yet</div></div>`}
     </div>
   `;
 }
@@ -974,9 +1025,9 @@ function statCard(key, n, label) {
 
 function renderMiniTable(rows) {
   if (!rows.length) return `<div class="empty-state">No students yet. Add one from the Students tab.</div>`;
-  return `<table><thead><tr><th>No.</th><th>Name</th><th>Email</th></tr></thead><tbody>
+  return `<div class="table-scroll"><table><thead><tr><th>No.</th><th>Name</th><th>Email</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td class="mono">${escapeHtml(r.student_number)}</td><td>${escapeHtml(r.first_name + ' ' + r.last_name)}</td><td>${escapeHtml(r.email)}</td></tr>`).join('')}
-  </tbody></table>`;
+  </tbody></table></div>`;
 }
 
 /* ============================================================
@@ -1019,7 +1070,7 @@ async function renderEntityPage(key) {
 }
 
 function renderTable(cfg, rows) {
-  return `<table>
+  return `<div class="table-scroll"><table>
     <thead><tr>${cfg.columns.map(c => `<th>${c.label}</th>`).join('')}<th></th></tr></thead>
     <tbody>
       ${rows.map(r => `
@@ -1034,7 +1085,7 @@ function renderTable(cfg, rows) {
         </tr>
       `).join('')}
     </tbody>
-  </table>`;
+  </table></div>`;
 }
 
 function currentKeyFor(cfg) {
