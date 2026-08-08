@@ -3,7 +3,31 @@ from typing import Optional
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+# Prefer python-jose but fall back to PyJWT when available so the app
+# still imports even if the environment is missing one of the packages.
+try:
+    from jose import JWTError, jwt  # type: ignore
+except Exception:
+    try:
+        import jwt as _pyjwt  # type: ignore
+
+        class JWTError(Exception):
+            pass
+
+        class _JWTAdapter:
+            @staticmethod
+            def encode(payload, key, algorithm=None, **kwargs):
+                # PyJWT uses 'algorithm' kwarg; keep a compatible signature.
+                return _pyjwt.encode(payload, key, algorithm=algorithm or kwargs.get('algorithm'))
+
+            @staticmethod
+            def decode(token, key, algorithms=None, **kwargs):
+                return _pyjwt.decode(token, key, algorithms=algorithms or [])
+
+        jwt = _JWTAdapter()
+    except Exception:
+        raise RuntimeError("Missing JWT library: install 'python-jose' or 'PyJWT'")
+
 from sqlalchemy.orm import Session
 
 from app.database import get_db
