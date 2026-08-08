@@ -53,7 +53,7 @@ Smart campus management system/
 ## Setup
 
 **use the link below to access the live deployed 
-https://smart-campus-management-system-1.onrender.com
+https://olwemiha.github.io/smart-campus-management-system/
 
 **1. Clone the repo and enter the project folder:**
 ```powershell
