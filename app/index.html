@@ -442,15 +442,65 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  .nav-toggle { display: none; }
   @media (max-width: 780px) {
     .shell { flex-direction: column; }
-    .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 14px; align-items: center; }
+    .sidebar {
+      width: 100%;
+      flex-direction: row;
+      flex-wrap: wrap;
+      overflow: hidden;
+      padding: 14px 16px 12px;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--ink-deep);
+    }
     .brand { display:none; }
-    nav { display: flex; }
-    .nav-item { border-left: none; border-bottom: 3px solid transparent; white-space: nowrap; }
-    .nav-item.active { border-radius: 4px; margin-right: 0; }
-    .sidebar-footer { display: none; }
-    .main { padding: 24px 18px 50px; }
+    .nav-toggle {
+      display: inline-flex;
+      width: 100%;
+      justify-content: center;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+    nav {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+    .sidebar.collapsed nav { display: none; }
+    .nav-item {
+      border-left: none;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      padding: 10px 14px;
+      border-radius: 5px;
+    }
+    .nav-item.active {
+      border-radius: 4px;
+      margin-right: 0;
+    }
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding-top: 14px;
+      border-top: 1px solid rgba(233,228,212,0.12);
+      margin-top: 10px;
+      order: 1;
+    }
+    .sidebar-footer .who {
+      margin-bottom: 10px;
+    }
+    .sidebar-footer .btn {
+      width: auto;
+    }
+    .main { padding: 20px 16px 70px; }
   }
 </style>
 </head>
@@ -507,6 +557,7 @@
         <div class="mark">Registry System</div>
         <h2>Smart Campus</h2>
       </div>
+      <button class="btn btn-gold btn-sm nav-toggle" type="button" onclick="toggleSidebar()" aria-expanded="false">Menu</button>
       <nav id="nav"></nav>
       <div class="sidebar-footer">
         <div class="who">Signed in as<br><b id="who-name">—</b><br><span class="badge" id="who-role">—</span></div>
@@ -774,6 +825,15 @@ function renderNav() {
       <span class="num">${icons[key]}</span> ${labels[key]}
     </div>
   `).join('');
+}
+
+function toggleSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const toggle = document.querySelector('.nav-toggle');
+  sidebar.classList.toggle('collapsed');
+  const collapsed = sidebar.classList.contains('collapsed');
+  toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  toggle.textContent = collapsed ? 'Show menu' : 'Hide menu';
 }
 
 async function goToTab(tab) {
