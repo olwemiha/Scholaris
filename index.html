@@ -49,17 +49,18 @@
     align-items: center;
     justify-content: center;
     background:
-      radial-gradient(circle at 15% 20%, rgba(199,154,61,0.10), transparent 40%),
-      radial-gradient(circle at 85% 80%, rgba(27,42,74,0.08), transparent 45%),
-      var(--parchment);
+      repeating-linear-gradient(
+        var(--parchment) 0px, var(--parchment) 27px,
+        rgba(27,42,74,0.045) 27px, rgba(27,42,74,0.045) 28px
+      );
     padding: 24px;
   }
 
   .auth-card {
     background: var(--card);
     border: 1px solid var(--card-line);
-    border-radius: 6px;
-    box-shadow: 0 20px 50px -20px rgba(16,25,46,0.35);
+    border-radius: 2px;
+    box-shadow: 5px 5px 0 rgba(27,42,74,0.06), 0 1px 2px rgba(16,25,46,0.08);
     width: 100%;
     max-width: 420px;
     padding: 40px 36px 32px;
@@ -69,10 +70,11 @@
   .auth-card::before {
     content: "";
     position: absolute;
-    top: 0; left: 32px;
-    width: 64px; height: 10px;
+    top: -3px; left: 30px;
+    width: 46px; height: 16px;
     background: var(--gold);
-    border-radius: 0 0 4px 4px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    transform: rotate(-1.5deg);
   }
 
   .auth-eyebrow {
@@ -201,15 +203,6 @@
   .auth-msg.error { display:block; background: var(--red-bg); color: var(--red); }
   .auth-msg.success { display:block; background: var(--green-bg); color: var(--green); }
 
-  .demo-note {
-    margin-top: 18px;
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.5;
-    border-top: 1px dashed var(--card-line);
-    padding-top: 14px;
-  }
-
   /* ---------- App shell ---------- */
   #app-screen { display: none; min-height: 100vh; }
   .shell { display: flex; min-height: 100vh; }
@@ -316,7 +309,7 @@
   .card {
     background: var(--card);
     border: 1px solid var(--card-line);
-    border-radius: 6px;
+    border-radius: 2px;
     overflow: hidden;
   }
 
@@ -330,12 +323,13 @@
   .stat-card {
     background: var(--card);
     border: 1px solid var(--card-line);
-    border-radius: 6px;
+    border-radius: 2px;
+    border-bottom: 3px solid var(--card-line);
     padding: 18px 18px 16px;
     cursor: pointer;
-    transition: border-color 0.15s, transform 0.1s;
+    transition: border-bottom-color 0.15s;
   }
-  .stat-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .stat-card:hover { border-bottom-color: var(--gold); }
   .stat-card .n {
     font-family: 'Fraunces', serif;
     font-size: 34px;
@@ -401,12 +395,12 @@
   .modal-overlay.open { display: flex; }
   .modal {
     background: var(--card);
-    border-radius: 6px;
+    border-radius: 2px;
     width: 100%; max-width: 440px;
     max-height: 88vh;
     overflow-y: auto;
     padding: 28px 28px 24px;
-    box-shadow: 0 30px 70px -25px rgba(16,25,46,0.5);
+    box-shadow: 6px 6px 0 rgba(27,42,74,0.08), 0 2px 4px rgba(16,25,46,0.15);
   }
   .modal h3 { margin: 0 0 4px; color: var(--ink); font-size: 20px; }
   .modal .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
@@ -420,9 +414,9 @@
     background: var(--ink);
     color: #fff;
     padding: 13px 18px;
-    border-radius: 5px;
+    border-radius: 2px;
     font-size: 13.5px;
-    box-shadow: 0 10px 30px -8px rgba(0,0,0,0.4);
+    box-shadow: 4px 4px 0 rgba(27,42,74,0.15);
     display: none;
     z-index: 200;
     max-width: 340px;
@@ -433,14 +427,16 @@
   @keyframes toastin { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
 
   .spin {
-    width: 16px; height: 16px;
-    border: 2px solid rgba(255,255,255,0.35);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
+    width: 13px; height: 13px;
+    background: currentColor;
     display: inline-block;
+    animation: stampPulse 0.9s ease-in-out infinite;
+    vertical-align: -2px;
   }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes stampPulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1); }
+  }
 
   .mobile-topbar { display: none; }
   .sidebar-backdrop { display: none; }
@@ -552,7 +548,7 @@
 <!-- ================= AUTH SCREEN ================= -->
 <div id="auth-screen">
   <div class="auth-card">
-    <div class="auth-eyebrow">Student Records Office</div>
+    <div class="auth-eyebrow">Campus Management Platform</div>
     <h1>Smart Campus</h1>
     <p class="auth-sub">Sign in to manage students, lecturers, courses, marks and attendance.</p>
 
@@ -585,10 +581,6 @@
     </form>
 
     <div id="auth-msg" class="auth-msg"></div>
-
-    <div class="demo-note">
-      Connects to your FastAPI backend at <span class="mono" id="api-base-label"></span>. Make sure <span class="mono">uvicorn app.main:app --reload</span> is running before you log in.
-    </div>
   </div>
 </div>
 
@@ -605,7 +597,7 @@
   <div class="shell">
     <div class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="mark">Registry System</div>
+        <div class="mark">Management Platform</div>
         <h2>Smart Campus</h2>
       </div>
       <nav id="nav"></nav>
@@ -632,7 +624,6 @@
    CONFIG
    ============================================================ */
 const API_BASE = "https://smart-campus-management-system-9uzn.onrender.com";
-document.getElementById('api-base-label').textContent = API_BASE;
 
 const state = {
   token: null,
@@ -894,7 +885,7 @@ async function goToTab(tab) {
   renderNav();
   closeSidebar();
   const content = document.getElementById('page-content');
-  content.innerHTML = `<div class="empty-state"><span class="spin" style="border-top-color:var(--ink); border-color:rgba(27,42,74,0.2)"></span></div>`;
+  content.innerHTML = `<div class="empty-state"><span class="spin" style="color:var(--ink)"></span></div>`;
   try {
     if (tab === 'dashboard') {
       await renderDashboard();
@@ -927,7 +918,7 @@ async function goToStudentTab(tab) {
   renderStudentNav();
   closeSidebar();
   const content = document.getElementById('page-content');
-  content.innerHTML = `<div class="empty-state"><span class="spin" style="border-top-color:var(--ink); border-color:rgba(27,42,74,0.2)"></span></div>`;
+  content.innerHTML = `<div class="empty-state"><span class="spin" style="color:var(--ink)"></span></div>`;
   try {
     if (tab === 'profile') await renderMyProfile();
     if (tab === 'marks') await renderMyMarks();
@@ -1148,7 +1139,7 @@ async function saveEntity(e, entityKey, id) {
   const cfg = ENTITIES[entityKey];
   const btn = document.getElementById('save-btn');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spin" style="border-top-color:var(--ink-deep); border-color:rgba(27,42,74,0.3)"></span> Saving…';
+  btn.innerHTML = '<span class="spin" style="color:var(--ink-deep)"></span> Saving…';
 
   const payload = {};
   cfg.fields.filter(f => !(f.createOnly && id)).forEach(f => {
