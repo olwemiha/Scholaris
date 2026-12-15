@@ -28,13 +28,11 @@ app.include_router(dashboard.router)
 TEMPLATES_DIR = os.path.join(os.path.dirname(__file__), "templates")
 
 
+from fastapi.responses import RedirectResponse
+
 @app.get("/")
 def home():
-    return {
-        "platform": "Scholaris",
-        "status": "operational",
-        "docs": "/docs",
-    }
+    return RedirectResponse(url="/login")
 
 
 @app.get("/health")
