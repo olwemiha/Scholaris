@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -35,6 +37,7 @@ def stats(db: Session = Depends(get_db), user: models.User = Depends(get_current
         monthly_rows = (
             db.query(models.Mark.term, func.avg(models.Mark.score))
             .group_by(models.Mark.term)
+            .order_by(models.Mark.term)
             .all()
         )
         data["monthly"] = [
@@ -58,7 +61,13 @@ def stats(db: Session = Depends(get_db), user: models.User = Depends(get_current
             {"name": f"{f} {l}", "score": round(s, 1)} for f, l, s in top
         ]
 
-        events = db.query(models.Event).order_by(models.Event.date).limit(5).all()
+        events = (
+            db.query(models.Event)
+            .filter(models.Event.date >= date.today())
+            .order_by(models.Event.date)
+            .limit(5)
+            .all()
+        )
         data["events"] = [
             {"title": e.title, "date": str(e.date), "type": e.event_type}
             for e in events

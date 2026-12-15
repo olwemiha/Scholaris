@@ -1,4 +1,5 @@
 import os
+from datetime import date, timedelta
 os.environ["SECRET_KEY"] = "test-secret"
 os.environ["DATABASE_URL"] = "sqlite:///./test_scholaris.db"
 
@@ -147,3 +148,19 @@ def test_dashboard_role_scoping():
     admin_d = client.get("/dashboard/stats", headers=headers(admin_token)).json()
     assert "monthly" in admin_d
     assert "top_performers" in admin_d
+
+
+def test_dashboard_only_lists_upcoming_events():
+    db = SessionLocal()
+    crud.create_event(db, schemas.EventCreate(
+        title="Past event", event_type="General", date=date.today() - timedelta(days=1)
+    ))
+    crud.create_event(db, schemas.EventCreate(
+        title="Upcoming event", event_type="General", date=date.today() + timedelta(days=1)
+    ))
+    db.close()
+
+    token = create_access_token({"sub": "admin", "role": "admin"})
+    response = client.get("/dashboard/stats", headers=headers(token))
+    assert response.status_code == 200
+    assert [event["title"] for event in response.json()["events"]] == ["Upcoming event"]

@@ -1,84 +1,296 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Scholaris — Sign in</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Scholaris | Institutional Portal</title>
   <style>
-    * { box-sizing: border-box; margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; }
-    body { display: flex; height: 100vh; background: #f5f6fa; }
-    .brand-pane {
-      width: 45%; background: #2c3e50; color: #fff;
-      display: flex; flex-direction: column; justify-content: center;
-      padding: 0 64px;
+    :root {
+      --navy-900: #17212b;
+      --navy-800: #1f2d3d;
+      --blue-400: #4a90e2;
+      --canvas: #eef2f6;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe2ea;
     }
-    .brand-pane h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; }
-    .brand-pane p  { margin-top: 14px; color: #a9b7c6; font-size: 15px; line-height: 1.65; max-width: 380px; }
-    .brand-logo {
-      width: 46px; height: 46px; border-radius: 10px; background: #4a90e2;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 20px; margin-bottom: 30px;
+    * { box-sizing: border-box; margin: 0; font-family: Georgia, "Times New Roman", serif; }
+    body { display: flex; min-height: 100vh; background: var(--canvas); color: var(--text); }
+    .showcase {
+      width: 48%; min-height: 100vh; padding: 48px 56px; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      color: #fff; background: linear-gradient(145deg, var(--navy-900), var(--navy-800) 60%, #26384d);
     }
-    .form-pane { flex: 1; display: flex; align-items: center; justify-content: center; }
-    .form-card { width: 360px; }
-    .form-card h2 { color: #2c3e50; font-size: 24px; margin-bottom: 6px; }
-    .form-card .sub { color: #8a94a6; font-size: 14px; margin-bottom: 28px; }
-    label { display: block; font-size: 13px; font-weight: 500; color: #2c3e50; margin-bottom: 6px; }
-    input {
-      width: 100%; padding: 11px 14px; border: 1px solid #dfe3ea;
-      border-radius: 8px; font-size: 14px; margin-bottom: 18px;
-      transition: border-color .15s;
+    .showcase::after {
+      content: ""; position: absolute; width: 480px; height: 480px; right: -120px; bottom: -120px;
+      background: radial-gradient(circle, #4a90e22e, transparent 70%); pointer-events: none;
     }
-    input:focus { outline: none; border-color: #4a90e2; }
-    button {
-      width: 100%; padding: 12px; background: #2c3e50; color: #fff;
-      border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+    .brand-header { display: flex; align-items: center; gap: 14px; }
+    .crest { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, #4a90e2, #2b6cb0); font-size: 20px; font-weight: 800; }
+    .brand-title { font-size: 20px; font-weight: 700; }
+    .brand-sub { margin-top: 2px; color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; }
+    .hero-copy { max-width: 460px; position: relative; z-index: 1; }
+    .hero-badge { display: inline-flex; gap: 7px; padding: 5px 12px; margin-bottom: 20px; border: 1px solid #ffffff24; border-radius: 20px; background: #ffffff14; color: #cbd5e1; font-size: 12px; }
+    .hero-copy h1 { margin-bottom: 16px; font-size: 34px; line-height: 1.2; letter-spacing: -.8px; }
+    .hero-copy p { color: #94a3b8; font-size: 15px; line-height: 1.65; }
+    .showcase-footer { display: flex; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid #ffffff1a; color: #94a3b8; font-size: 12px; }
+    .status-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #27ae60; }
+    .auth-pane { flex: 1; min-width: 0; padding: 36px; display: flex; align-items: center; justify-content: center; }
+    .auth-card { width: 100%; max-width: 430px; padding: 36px 34px; border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: 0 12px 32px #0f172a12; }
+    .auth-header h2 { color: var(--navy-900); font-size: 22px; }
+    .auth-header p { margin: 5px 0 24px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 22px; border-radius: 9px; background: #f1f5f9; }
+    .auth-tab { padding: 9px 5px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .auth-tab.active { background: white; color: var(--navy-900); box-shadow: 0 1px 3px #00000014; }
+    .auth-tab[hidden] { display: none; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; color: #334155; font-size: 12.5px; font-weight: 600; }
+    .form-group input, .form-group select { width: 100%; padding: 11px 13px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; color: var(--text); font-size: 14px; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--blue-400); box-shadow: 0 0 0 3px #4a90e226; }
+    .btn-submit { width: 100%; padding: 12px; margin-top: 4px; border: 0; border-radius: 8px; background: var(--navy-800); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-submit:hover { background: var(--navy-900); }
+    .btn-submit:disabled { cursor: wait; opacity: .7; }
+    .demo-box { padding-top: 16px; margin-top: 20px; border-top: 1px solid #e2e8f0; color: var(--muted); font-size: 12px; }
+    .demo-box strong { color: #334155; }
+    .demo-pill { width: 100%; padding: 7px 10px; margin-top: 8px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; color: #475569; font-size: 12px; cursor: pointer; }
+    .demo-pill:hover { border-color: #cbd5e1; background: #eef2f6; }
+    .alert { display: none; padding: 10px 12px; margin-bottom: 16px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
+    .alert.error { display: block; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; }
+    .alert.success { display: block; border: 1px solid #a7f3d0; background: #ecfdf5; color: #047857; }
+    .register-note { margin: 0 0 15px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .auth-tab, .btn-submit, .demo-pill { border-radius: 0; }
+    @media (max-width: 900px) {
+      body { flex-direction: column; min-height: 100vh; min-height: 100svh; }
+      .showcase {
+        width: 100%; min-height: auto; padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left));
+        flex-direction: row; align-items: center; justify-content: flex-start;
+      }
+      .hero-copy, .showcase-footer { display: none; }
+      .auth-pane {
+        flex: 1; min-height: calc(100vh - 72px); min-height: calc(100svh - 72px);
+        padding: 28px max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      }
     }
-    button:hover { background: #34495e; }
-    .error { color: #e74c3c; font-size: 13px; margin-bottom: 14px; display: none; }
-    .foot { margin-top: 22px; font-size: 12px; color: #8a94a6; text-align: center; }
+    @media (max-width: 520px) {
+      .auth-pane { padding-top: 20px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+      .auth-card { padding: 28px 22px; border-radius: 12px; }
+      .form-group input, .form-group select { min-height: 44px; font-size: 16px; }
+      .btn-submit { min-height: 46px; }
+      .demo-pill { min-height: 42px; }
+    }
   </style>
 </head>
 <body>
-  <div class="brand-pane">
-    <div class="brand-logo">S</div>
-    <h1>Scholaris</h1>
-    <p>School management platform for administrators, lecturers and staff — attendance, marks, courses and reporting in one place.</p>
-  </div>
-  <div class="form-pane">
-    <div class="form-card">
-      <h2>Sign in</h2>
-      <div class="sub">Use your school account credentials</div>
-      <div class="error" id="err"></div>
-      <form id="loginForm">
-        <label>Username</label>
-        <input id="username" type="text" required autofocus>
-        <label>Password</label>
-        <input id="password" type="password" required>
-        <button type="submit">Sign in</button>
-      </form>
-      <div class="foot">Scholaris · v2.0</div>
+  <section class="showcase">
+    <div class="brand-header">
+      <div class="crest" aria-hidden="true">S</div>
+      <div><div class="brand-title">Scholaris</div><div class="brand-sub">Academic Operations Suite</div></div>
     </div>
-  </div>
+    <div class="hero-copy">
+      <div class="hero-badge">● Institutional Platform v2.0</div>
+      <h1>Campus records, academics, and attendance in one place.</h1>
+      <p>Manage student enrollment, lecturer assignments, grading, events, and attendance reporting from a single secure workspace.</p>
+    </div>
+    <div class="showcase-footer">
+      <div><span class="status-dot" id="statusDot"></span><span id="serviceStatus">Checking services…</span></div>
+      <div>JWT authentication · Role-based access</div>
+    </div>
+  </section>
+
+  <main class="auth-pane">
+    <section class="auth-card">
+      <header class="auth-header">
+        <h2 id="formHeading">Welcome back</h2>
+        <p id="formSub">Sign in with your institutional credentials to continue.</p>
+      </header>
+      <div class="auth-tabs" role="tablist" aria-label="Account options">
+        <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true">Sign in</button>
+        <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false" hidden>Register account</button>
+      </div>
+      <div id="alertBox" class="alert" role="status" aria-live="polite"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" name="username" type="text" autocomplete="username" required autofocus>
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn-submit">Sign in to dashboard</button>
+        <div class="demo-box">
+          <strong>Quick fill seeded admin:</strong>
+          <button type="button" class="demo-pill" id="fillAdmin">Fill default admin credentials</button>
+        </div>
+      </form>
+      <form id="registerForm" style="display:none">
+        <p class="register-note">Account registration is limited to authenticated administrators.</p>
+        <div class="form-group">
+          <label for="regUser">Username</label>
+          <input id="regUser" name="username" type="text" minlength="3" maxlength="50" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label for="regPass">Temporary password</label>
+          <input id="regPass" name="password" type="password" minlength="8" autocomplete="new-password" required>
+        </div>
+        <div class="form-group">
+          <label for="regRole">Role</label>
+          <select id="regRole" name="role">
+            <option value="staff">Staff — Manage records</option>
+            <option value="admin">Administrator — Full access</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-submit">Create account</button>
+      </form>
+    </section>
+  </main>
+
   <script>
-    document.getElementById('loginForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const err = document.getElementById('err');
-      err.style.display = 'none';
+    const alertBox = document.getElementById('alertBox');
+    let adminToken = null;
+
+    function showAlert(message, type) {
+      alertBox.textContent = message;
+      alertBox.className = `alert ${type}`;
+    }
+
+    function clearAlert() {
+      alertBox.textContent = '';
+      alertBox.className = 'alert';
+    }
+
+    function switchTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+      document.getElementById('tabLogin').setAttribute('aria-selected', String(isLogin));
+      document.getElementById('tabRegister').setAttribute('aria-selected', String(!isLogin));
+      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('formHeading').textContent = isLogin ? 'Welcome back' : 'Create an account';
+      document.getElementById('formSub').textContent = isLogin
+        ? 'Sign in with your institutional credentials to continue.'
+        : 'Create an account for your school workspace.';
+      clearAlert();
+    }
+
+    async function readResponse(response) {
+      const contentType = response.headers.get('content-type') || '';
+      return contentType.includes('application/json') ? response.json() : {};
+    }
+
+    function setBusy(form, busy, label) {
+      const button = form.querySelector('button[type="submit"]');
+      if (!button.dataset.defaultLabel) button.dataset.defaultLabel = button.textContent;
+      button.disabled = busy;
+      button.textContent = busy ? label : button.dataset.defaultLabel;
+    }
+
+    document.getElementById('tabLogin').addEventListener('click', () => switchTab('login'));
+    document.getElementById('tabRegister').addEventListener('click', () => switchTab('register'));
+    document.getElementById('fillAdmin').addEventListener('click', () => {
+      document.getElementById('loginUser').value = 'admin';
+      document.getElementById('loginPass').value = 'admin12345';
+      document.getElementById('loginPass').focus();
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      clearAlert();
+      setBusy(form, true, 'Signing in…');
       const body = new URLSearchParams({
-        username: document.getElementById('username').value,
-        password: document.getElementById('password').value,
+        username: document.getElementById('loginUser').value.trim(),
+        password: document.getElementById('loginPass').value
       });
-      const r = await fetch('/auth/login', { method: 'POST', body });
-      const d = await r.json();
-      if (!r.ok) {
-        err.textContent = d.detail || 'Login failed';
-        err.style.display = 'block';
+      try {
+        const response = await fetch('/auth/login', { method: 'POST', body });
+        const data = await readResponse(response);
+        if (!response.ok) {
+          showAlert(data.detail || 'Sign in failed. Check your username and password.', 'error');
+          return;
+        }
+        localStorage.setItem('token', data.access_token);
+        window.location.assign('/dashboard');
+      } catch (error) {
+        showAlert('Could not reach Scholaris. Check that the server is running and try again.', 'error');
+      } finally {
+        setBusy(form, false);
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      clearAlert();
+      if (!adminToken) {
+        showAlert('Only an authenticated administrator can create accounts.', 'error');
+        switchTab('login');
         return;
       }
-      localStorage.setItem('token', d.access_token);
-      location.href = '/dashboard';
-    };
+      const payload = {
+        username: document.getElementById('regUser').value.trim(),
+        password: document.getElementById('regPass').value,
+        role: document.getElementById('regRole').value
+      };
+      setBusy(form, true, 'Creating account…');
+      try {
+        const response = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+          body: JSON.stringify(payload)
+        });
+        const data = await readResponse(response);
+        if (!response.ok) {
+          showAlert(data.detail || 'Account registration failed.', 'error');
+          return;
+        }
+        form.reset();
+        document.getElementById('loginUser').value = payload.username;
+        switchTab('login');
+        showAlert('Account created. Sign in with the new account when ready.', 'success');
+      } catch (error) {
+        showAlert('Could not reach Scholaris. Check that the server is running and try again.', 'error');
+      } finally {
+        setBusy(form, false);
+      }
+    });
+
+    async function checkAdminAccess() {
+      const savedToken = localStorage.getItem('token');
+      if (!savedToken) return;
+      try {
+        const response = await fetch('/auth/me', { headers: { Authorization: `Bearer ${savedToken}` } });
+        if (response.status === 401) {
+          localStorage.removeItem('token');
+          return;
+        }
+        if (!response.ok) throw new Error(`Account check failed (${response.status})`);
+        const user = await response.json();
+        if (user.role === 'admin') {
+          adminToken = savedToken;
+          document.getElementById('tabRegister').hidden = false;
+        }
+      } catch (error) {
+        showAlert('Unable to verify administrator access. Sign-in remains available.', 'error');
+      }
+    }
+
+    async function checkServiceStatus() {
+      try {
+        const response = await fetch('/health');
+        const data = await readResponse(response);
+        const available = response.ok && data.status === 'Running';
+        document.getElementById('serviceStatus').textContent = available ? 'Services operational' : 'Service unavailable';
+        if (!available) document.getElementById('statusDot').style.background = '#e74c3c';
+      } catch (error) {
+        document.getElementById('serviceStatus').textContent = 'Service unavailable';
+        document.getElementById('statusDot').style.background = '#e74c3c';
+      }
+    }
+
+    checkAdminAccess();
+    checkServiceStatus();
   </script>
 </body>
 </html>
