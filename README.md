@@ -75,7 +75,19 @@ To load sample academic records into an empty database, run this once from the p
 python seed_demo.py
 ```
 
-Scholaris creates its SQLite database at `database/scholaris.db` by default. Set the `DATABASE_URL` environment variable to use another SQLAlchemy database URL.
+Scholaris creates its SQLite database at `database/scholaris.db` by default. The `DATABASE_URL` environment variable can override this for deployments that intentionally use another SQLAlchemy database.
+
+## Deploy a free portfolio demo on Render
+
+The app uses SQLite by default, so a separate database service is not required for a portfolio demo. In the Render web service's **Environment** settings, remove `DATABASE_URL` if it is set, and add:
+
+- `ADMIN_USERNAME`: a username you choose (at least 3 characters)
+- `ADMIN_PASSWORD`: a strong password you choose (at least 8 characters)
+- `SECRET_KEY`: a long, random secret used to sign login tokens
+
+Deploy or restart the web service. At startup, Scholaris creates the SQLite tables and this administrator if the account does not exist. Keep all three variables in Render so the account can be recreated if the free service's temporary filesystem is cleared. The app does not reset the password if that username already exists. The SQLite database is excluded from Git; do not commit database files or `.env` files.
+
+Render's free service does not provide persistent storage for SQLite. The app can restart and its database—including students, marks, and other demo records—may be cleared when Render replaces the instance. This setup is suitable for trying the portfolio demo, not for important or sensitive data. Persistent production storage requires a database or disk plan that supports persistence.
 
 ## Accounts and roles
 

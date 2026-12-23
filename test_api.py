@@ -6,7 +6,7 @@ os.environ["DATABASE_URL"] = "sqlite:///./test_scholaris.db"
 from fastapi.testclient import TestClient
 import pytest
 
-from app.main import app
+from app.main import app, bootstrap_admin_user, initialize_database_and_admin_user
 from app.database import Base, engine, SessionLocal
 from app import crud, schemas
 from app.auth import _login_attempts, create_access_token
@@ -49,6 +49,32 @@ def test_login_and_me():
     r = client.get("/auth/me", headers=headers(token))
     assert r.status_code == 200
     assert r.json()["role"] == "admin"
+
+
+def test_admin_bootstrap_creates_user_once(monkeypatch):
+    Base.metadata.drop_all(bind=engine)
+    monkeypatch.setenv("ADMIN_USERNAME", "portfolio-admin")
+    monkeypatch.setenv("ADMIN_PASSWORD", "portfolio-password-1")
+
+    initialize_database_and_admin_user()
+    monkeypatch.setenv("ADMIN_PASSWORD", "changed-password-2")
+    assert bootstrap_admin_user() is False
+
+    db = SessionLocal()
+    user = crud.get_user_by_username(db, "portfolio-admin")
+    assert user is not None
+    assert verify_password("portfolio-password-1", user.hashed_password)
+    assert not verify_password("changed-password-2", user.hashed_password)
+    db.close()
+
+
+def test_render_admin_bootstrap_requires_credentials(monkeypatch):
+    monkeypatch.setenv("RENDER_SERVICE_ID", "test-service")
+    monkeypatch.delenv("ADMIN_USERNAME", raising=False)
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+
+    with pytest.raises(RuntimeError, match="ADMIN_USERNAME and ADMIN_PASSWORD"):
+        bootstrap_admin_user()
 
 
 def test_login_rejects_bad_credentials_and_limits_attempts():
