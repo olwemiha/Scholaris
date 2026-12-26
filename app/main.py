@@ -57,8 +57,6 @@ def initialize_database_and_admin_user():
     bootstrap_admin_user()
 
 
-from fastapi.responses import RedirectResponse
-
 @app.get("/")
 def home():
     return RedirectResponse(url="/login")

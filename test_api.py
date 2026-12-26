@@ -44,6 +44,18 @@ def test_health():
     assert r.json()["status"] == "Running"
 
 
+def test_root_redirects_to_login():
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/login"
+
+
+def test_dashboard_page_uses_square_controls():
+    response = client.get("/dashboard")
+    assert response.status_code == 200
+    assert "button, input, select { border-radius: 0 !important; }" in response.text
+
+
 def test_login_and_me():
     token = login("admin", "admin12345")
     r = client.get("/auth/me", headers=headers(token))
