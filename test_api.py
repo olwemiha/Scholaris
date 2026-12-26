@@ -54,6 +54,8 @@ def test_dashboard_page_uses_square_controls():
     response = client.get("/dashboard")
     assert response.status_code == 200
     assert "button, input, select { border-radius: 0 !important; }" in response.text
+    assert '@media (max-width: 650px)' in response.text
+    assert 'id="sidebarBackdrop"' in response.text
     assert 'id="staffForm"' in response.text
 
 

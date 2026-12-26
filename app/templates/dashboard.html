@@ -22,7 +22,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { min-height: 100%; }
-    body { font-family: var(--font); font-size: 14px; line-height: 1.55; color: var(--ink); background: var(--paper); }
+    body { overflow-x: hidden; font-family: var(--font); font-size: 14px; line-height: 1.55; color: var(--ink); background: var(--paper); }
     button, input, select { border-radius: 0 !important; }
     button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; }
@@ -41,7 +41,8 @@
     .sidebar-footer a, .sidebar-footer button { display: block; padding: 4px 0; border: 0; color: #9ca3af; background: none; text-align: left; text-decoration: none; }
     .sidebar-footer a:hover, .sidebar-footer button:hover { color: #fff; }
     .sidebar-footer .signout { color: #86efac; }
-    .main { width: 100%; max-width: 1220px; padding: 30px 38px; }
+    .sidebar-backdrop { display: none; }
+    .main { width: 100%; min-width: 0; max-width: 1220px; padding: 30px 38px; }
     .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
     .page-title { color: var(--ink); font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
     .page-date { margin-top: 2px; color: var(--ink-faint); font-size: 12.5px; }
@@ -61,7 +62,7 @@
     .count:last-child { border-right: 0; }
     .count-label { color: var(--ink-faint); font-size: 10px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; }
     .count-value { margin-top: 3px; color: var(--ink); font-size: 22px; font-weight: 700; }
-    .setup, .panel { padding: 18px 22px; border: 1px solid var(--line); background: var(--card); }
+    .setup, .panel { min-width: 0; padding: 18px 22px; border: 1px solid var(--line); background: var(--card); }
     .setup { margin-bottom: 26px; border-left: 3px solid var(--green); }
     .setup h2 { margin-bottom: 4px; font-size: 15px; }
     .setup p { margin-bottom: 14px; color: var(--ink-soft); font-size: 13px; }
@@ -79,7 +80,8 @@
     th { padding: 10px 8px; border-bottom: 1px solid var(--line); color: var(--ink-faint); text-align: left; font-size: 10.5px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; }
     td { padding: 11px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
     tr:last-child td { border-bottom: 0; }
-    .table-wrap { width: 100%; overflow-x: auto; }
+    .table-wrap { width: 100%; min-width: 0; overflow-x: auto; }
+    .table-wrap { overscroll-behavior-x: contain; scrollbar-width: thin; }
     .muted, .empty-note { font-size: 13px; }
     .empty-note { padding: 12px 0; color: var(--ink-soft); }
     .event-row { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
@@ -105,6 +107,7 @@
     .notice.error { background: var(--red); }
     .modal-bg { position: fixed; z-index: 100; inset: 0; display: none; align-items: center; justify-content: center; padding: 20px; background: #1118278c; }
     .modal { width: 420px; max-width: 92vw; max-height: 90vh; overflow-y: auto; padding: 22px 24px; background: #fff; }
+    .modal { overscroll-behavior: contain; }
     .modal h3 { margin-bottom: 14px; color: var(--ink); font-size: 15px; }
     .modal label { display: block; margin: 10px 0 5px; color: var(--ink-soft); font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
     .modal input, .modal select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); background: #fff; font-size: 13.5px; }
@@ -116,29 +119,69 @@
     .staff-form .btn-primary { margin-top: 16px; }
     .menu-btn { display: none; }
     @media (max-width: 900px) {
-      .shell { grid-template-columns: 1fr; }
-      .sidebar { position: fixed; z-index: 50; inset: 0 auto 0 0; display: none; width: 248px; }
-      .sidebar.open { display: flex; }
+      .shell { grid-template-columns: minmax(0, 1fr); }
+      body.menu-open { overflow: hidden; }
+      .sidebar { position: fixed; z-index: 50; inset: 0 auto 0 0; display: flex; width: min(300px, 85vw); height: 100vh; height: 100dvh; padding-top: max(26px, env(safe-area-inset-top)); padding-bottom: max(18px, env(safe-area-inset-bottom)); box-shadow: 12px 0 32px #0003; transform: translateX(-105%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; }
+      .sidebar.open { transform: translateX(0); visibility: visible; transition: transform .22s ease, visibility 0s; }
+      .sidebar-backdrop:not([hidden]) { position: fixed; z-index: 49; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: #11182780; }
       .main { max-width: none; padding: 20px; }
-      .menu-btn { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+      .menu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin-bottom: 10px; }
+      .nav-item { min-height: 44px; }
       .tasks, .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
-    @media (max-width: 520px) {
-      .main { padding: 16px 12px; }
-      .topbar-right { width: 100%; flex-wrap: wrap; }
-      .search { flex: 1; width: auto; max-width: none; }
-      .tasks { grid-template-columns: 1fr; }
+    @media (max-width: 650px) {
+      .main { padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+      .topbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-bottom: 14px; margin-bottom: 18px; }
+      .topbar > div:first-child { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 0 10px; }
+      .menu-btn { grid-column: 1; grid-row: 1 / span 2; width: 44px; height: 44px; padding: 0; margin: 0; }
+      .page-title { grid-column: 2; min-width: 0; font-size: 20px; }
+      .page-date { grid-column: 2; font-size: 12px; }
+      .topbar-right { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; width: 100%; }
+      .search { grid-column: 1 / -1; grid-row: 1; width: 100%; max-width: none; min-height: 46px; font-size: 16px; }
+      .role { grid-column: 1; grid-row: 2; justify-self: start; align-self: center; }
+      .avatar { grid-column: 3; grid-row: 2; width: 40px; height: 40px; }
+      .section-label { margin-bottom: 8px; }
+      .tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 18px; }
+      .task { min-height: 88px; align-items: center; padding: 12px; }
+      .task:last-child { grid-column: 1 / -1; }
       .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .count { min-width: 0; padding: 12px; }
       .count:nth-child(2) { border-right: 0; }
       .count:nth-child(-n+2) { border-bottom: 1px solid var(--line-soft); }
-      table { min-width: 600px; }
-      .modal-bg { align-items: flex-end; padding: 0; }
-      .modal { width: 100%; max-width: none; max-height: 90vh; padding: 20px 16px; }
+      .count-value { font-size: 20px; }
+      .grid-2 { gap: 12px; margin-bottom: 12px; }
+      .grid-3 { gap: 12px; }
+      .panel, .setup { padding: 16px; }
+      .toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .toolbar input { grid-column: 1 / -1; width: 100%; min-width: 0; min-height: 46px; font-size: 16px; }
+      .toolbar button { width: 100%; min-height: 44px; padding: 9px 8px; }
+      .setup li button { min-height: 48px; gap: 8px; padding: 10px; }
+      .setup li button > span:first-child { min-width: 0; }
+      .setup .go { white-space: nowrap; }
+      .table-wrap table { min-width: 600px; }
+      .modal-bg { align-items: flex-end; padding: max(12px, env(safe-area-inset-top)) 0 0; }
+      .modal { width: 100%; max-width: none; max-height: 90vh; max-height: 90dvh; padding: 20px 16px max(20px, env(safe-area-inset-bottom)); }
+      .modal input, .modal select { min-height: 46px; font-size: 16px; }
+      .modal-actions { flex-wrap: wrap; }
+      .modal-actions button { min-height: 44px; }
+      .staff-form input { min-height: 46px; font-size: 16px; }
+      .staff-form .btn-primary { width: 100%; min-height: 48px; }
+    }
+    @media (max-width: 380px) {
+      .main { padding-right: max(10px, env(safe-area-inset-right)); padding-left: max(10px, env(safe-area-inset-left)); }
+      .task { padding: 10px; }
+      .task-label { font-size: 12.5px; }
+      .task-hint { font-size: 11px; }
+      .count { padding: 10px; }
+      .count-label { font-size: 9px; }
+      .setup li button { align-items: flex-start; flex-direction: column; }
+      .setup .go { padding-left: 30px; }
     }
   </style>
 </head>
 <body>
+<button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation" hidden></button>
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="Main navigation">
     <div class="wordmark">Scholaris</div>
@@ -347,6 +390,12 @@
   function closeModal(id) {
     byId(id).style.display = 'none';
   }
+  function setSidebarOpen(open) {
+    byId('sidebar').classList.toggle('open', open);
+    byId('sidebarBackdrop').hidden = !open;
+    byId('menuButton').setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('menu-open', open);
+  }
   function setPage(page, shouldLoad = true) {
     if (!pageTitles[page] || (page === 'staff' && currentRole !== 'admin')) return;
     currentPage = page;
@@ -354,10 +403,7 @@
     document.querySelectorAll('.page').forEach(item => { item.hidden = item.id !== `page-${page}`; });
     byId('pageTitle').textContent = pageTitles[page];
     byId('globalSearch').value = '';
-    if (window.innerWidth <= 900) {
-      byId('sidebar').classList.remove('open');
-      byId('menuButton').setAttribute('aria-expanded', 'false');
-    }
+    if (window.innerWidth <= 900) setSidebarOpen(false);
     if (shouldLoad) {
       if (page === 'dashboard') loadDashboard();
       else if (page !== 'staff') loadPage(page);
@@ -560,26 +606,6 @@
         window.location.replace('/login');
         return;
       }
-      byId('staffForm').addEventListener('submit', async event => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        if (!form.reportValidity()) return;
-        const username = value('staffUsername');
-        try {
-          await api('/auth/register', {
-            method: 'POST',
-            body: JSON.stringify({
-              username,
-              password: byId('staffPassword').value,
-              role: 'staff'
-            })
-          });
-          form.reset();
-          showNotice(`Staff account "${username}" created. They can now sign in at /login.`);
-        } catch (error) {
-          showNotice(error.message, true);
-        }
-      });
       if (!response.ok) throw new Error(`CSV export failed (${response.status})`);
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement('a');
@@ -591,6 +617,26 @@
       showNotice(error.message, true);
     }
   }
+  byId('staffForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const username = value('staffUsername');
+    try {
+      await api('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          username,
+          password: byId('staffPassword').value,
+          role: 'staff'
+        })
+      });
+      form.reset();
+      showNotice(`Staff account "${username}" created. They can now sign in at /login.`);
+    } catch (error) {
+      showNotice(error.message, true);
+    }
+  });
   document.addEventListener('click', event => {
     const target = event.target.closest('[data-page], [data-page-link], [data-open-page], [data-open-modal], [data-close-modal], [data-submit], [data-delete], [data-action]');
     if (!target) return;
@@ -605,7 +651,10 @@
     if (target.dataset.openPage && target.dataset.openModal) openModal(target.dataset.openModal);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') document.querySelectorAll('.modal-bg').forEach(modal => { modal.style.display = 'none'; });
+    if (event.key === 'Escape') {
+      document.querySelectorAll('.modal-bg').forEach(modal => { modal.style.display = 'none'; });
+      setSidebarOpen(false);
+    }
     if (event.key === 'Enter' && event.target === byId('studentSearch')) loadPage('students');
     if (event.key === 'Enter' && event.target === byId('globalSearch')) {
       const query = value('globalSearch');
@@ -624,8 +673,11 @@
     window.location.replace('/login');
   });
   byId('menuButton').addEventListener('click', () => {
-    const open = byId('sidebar').classList.toggle('open');
-    byId('menuButton').setAttribute('aria-expanded', String(open));
+    setSidebarOpen(!byId('sidebar').classList.contains('open'));
+  });
+  byId('sidebarBackdrop').addEventListener('click', () => setSidebarOpen(false));
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) setSidebarOpen(false);
   });
   byId('todayDate').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   if (!token) {
