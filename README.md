@@ -91,7 +91,7 @@ Render's free service does not provide persistent storage for SQLite. The app ca
 
 ## Accounts and roles
 
-Public self-registration is disabled. Sign in as an administrator to create staff or administrator accounts from the dashboard. Staff can manage academic records; administrator-only actions include account management, record deletion, and event management.
+Public self-registration is disabled. Sign in as an administrator and open **Staff accounts** in the dashboard to create a staff username and temporary password. Give those credentials to the staff member so they can sign in at `/login`. Staff can manage academic records; administrator-only actions include account management, record deletion, and event management.
 
 ## Run tests
 

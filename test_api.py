@@ -54,6 +54,7 @@ def test_dashboard_page_uses_square_controls():
     response = client.get("/dashboard")
     assert response.status_code == 200
     assert "button, input, select { border-radius: 0 !important; }" in response.text
+    assert 'id="staffForm"' in response.text
 
 
 def test_login_and_me():
@@ -122,6 +123,10 @@ def test_admin_can_register():
     token = login("admin", "admin12345")
     r = client.post("/auth/register", json={"username": "newguy", "password": "password123", "role": "staff"}, headers=headers(token))
     assert r.status_code == 200
+    staff_token = login("newguy", "password123")
+    response = client.get("/auth/me", headers=headers(staff_token))
+    assert response.status_code == 200
+    assert response.json()["role"] == "staff"
 
 
 def test_crud_student_and_report():

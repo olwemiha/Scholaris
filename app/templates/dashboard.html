@@ -36,6 +36,7 @@
     .nav-item { display: block; width: 100%; padding: 9px 12px; margin-bottom: 2px; border: 0; border-left: 2px solid transparent; color: #d1d5db; background: transparent; text-align: left; text-decoration: none; font-size: 13.5px; cursor: pointer; }
     .nav-item:hover { color: #fff; background: #ffffff0f; }
     .nav-item.active { border-left-color: var(--green); color: var(--ink); background: #fff; font-weight: 600; }
+    .nav-item[hidden] { display: none; }
     .sidebar-footer { padding: 16px 8px 0; margin-top: auto; border-top: 1px solid #ffffff1a; font-size: 12px; }
     .sidebar-footer a, .sidebar-footer button { display: block; padding: 4px 0; border: 0; color: #9ca3af; background: none; text-align: left; text-decoration: none; }
     .sidebar-footer a:hover, .sidebar-footer button:hover { color: #fff; }
@@ -109,6 +110,10 @@
     .modal input, .modal select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); background: #fff; font-size: 13.5px; }
     .modal input:focus, .modal select:focus { border-color: var(--green); outline: none; box-shadow: 0 0 0 3px #1f7a4c1f; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; margin-top: 18px; border-top: 1px solid var(--line-soft); }
+    .staff-form { max-width: 520px; }
+    .staff-form label { display: block; margin: 12px 0 5px; color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+    .staff-form input { width: 100%; padding: 9px 10px; border: 1px solid var(--line); background: #fff; }
+    .staff-form .btn-primary { margin-top: 16px; }
     .menu-btn { display: none; }
     @media (max-width: 900px) {
       .shell { grid-template-columns: 1fr; }
@@ -147,6 +152,8 @@
     <button class="nav-item" data-page="marks">Marks &amp; grades</button>
     <button class="nav-item" data-page="attendance">Attendance</button>
     <button class="nav-item" data-page="events">Academic calendar</button>
+    <div class="nav-label" id="adminNavLabel" style="margin-top:14px" hidden>Administration</div>
+    <button class="nav-item" id="staffNavItem" data-page="staff" hidden>Staff accounts</button>
     <div class="sidebar-footer">
       <a href="/docs" target="_blank" rel="noopener">API documentation</a>
       <button class="signout" id="logoutButton" type="button">Sign out</button>
@@ -224,6 +231,19 @@
       <div class="toolbar"><button class="btn-primary" id="addEventButton" type="button" data-open-modal="eventModal">Add calendar entry</button></div>
       <div class="panel table-wrap"><table><thead><tr><th>Title</th><th>Type</th><th>Date</th><th>Description</th><th></th></tr></thead><tbody id="eventsBody"></tbody></table></div>
     </section>
+    <section class="page" id="page-staff" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3>Create a staff login</h3></div>
+        <p class="muted">Create an account, then give the staff member their username and temporary password so they can sign in at the login page.</p>
+        <form class="staff-form" id="staffForm">
+          <label for="staffUsername">Staff username</label>
+          <input id="staffUsername" name="username" type="text" minlength="3" maxlength="50" autocomplete="off" required>
+          <label for="staffPassword">Temporary password</label>
+          <input id="staffPassword" name="password" type="password" minlength="8" autocomplete="new-password" required>
+          <button class="btn-primary" type="submit">Create staff account</button>
+        </form>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -278,7 +298,8 @@
   const token = localStorage.getItem('token');
   const pageTitles = {
     dashboard: 'Dashboard', students: 'Students', lecturers: 'Faculty',
-    courses: 'Modules', marks: 'Marks & grades', attendance: 'Attendance', events: 'Academic calendar'
+    courses: 'Modules', marks: 'Marks & grades', attendance: 'Attendance',
+    events: 'Academic calendar', staff: 'Staff accounts'
   };
   let currentRole = 'staff';
   let currentPage = 'dashboard';
@@ -327,7 +348,7 @@
     byId(id).style.display = 'none';
   }
   function setPage(page, shouldLoad = true) {
-    if (!pageTitles[page]) return;
+    if (!pageTitles[page] || (page === 'staff' && currentRole !== 'admin')) return;
     currentPage = page;
     document.querySelectorAll('.nav-item[data-page]').forEach(item => item.classList.toggle('active', item.dataset.page === page));
     document.querySelectorAll('.page').forEach(item => { item.hidden = item.id !== `page-${page}`; });
@@ -339,7 +360,7 @@
     }
     if (shouldLoad) {
       if (page === 'dashboard') loadDashboard();
-      else loadPage(page);
+      else if (page !== 'staff') loadPage(page);
     }
   }
   function renderRows(target, rows, columns, emptyMessage, deleteType) {
@@ -429,6 +450,8 @@
       byId('setupPanel').hidden = !(data.students === 0 && data.lecturers === 0 && data.courses === 0);
       byId('adminPanels').hidden = data.role !== 'admin';
       byId('addEventButton').hidden = data.role !== 'admin';
+      byId('adminNavLabel').hidden = data.role !== 'admin';
+      byId('staffNavItem').hidden = data.role !== 'admin';
       if (data.role !== 'admin') return;
 
       const monthly = data.monthly || [];
@@ -537,6 +560,26 @@
         window.location.replace('/login');
         return;
       }
+      byId('staffForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (!form.reportValidity()) return;
+        const username = value('staffUsername');
+        try {
+          await api('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              username,
+              password: byId('staffPassword').value,
+              role: 'staff'
+            })
+          });
+          form.reset();
+          showNotice(`Staff account "${username}" created. They can now sign in at /login.`);
+        } catch (error) {
+          showNotice(error.message, true);
+        }
+      });
       if (!response.ok) throw new Error(`CSV export failed (${response.status})`);
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement('a');
