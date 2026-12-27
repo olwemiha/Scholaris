@@ -54,6 +54,8 @@ python seed_admin.py
 
 ## Run the application
 
+live link:scholaris-d5kt.onrender.com
+
 From the project directory, with the virtual environment active:
 
 ```bash
@@ -65,7 +67,7 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in a browser. The login page
 The initial administrator created by `seed_admin.py` is:
 
 - Username: `admin`
-- Password: `admin12345`
+- Password: `admin12345$`
 
 These are development credentials only. Do not use them with real or sensitive data. Before deployment, change the username and password in `seed_admin.py` before creating the first administrator. The seed script will not change credentials for an administrator that already exists.
 
